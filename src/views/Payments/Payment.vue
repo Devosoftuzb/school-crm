@@ -451,6 +451,13 @@
                       >
                       </textarea>
                     </div>
+                    <DebtPromiseFields
+                      v-if="debt.show"
+                      id-prefix="edit"
+                      :remaining="debt.remaining"
+                      v-model:model-reason="debt.reason"
+                      v-model:model-due-date="debt.due_date"
+                    />
                   </div>
                   <div
                     class="flex items-center justify-between w-full pt-5 mt-5 border-t"
@@ -802,6 +809,13 @@
                       >
                       </textarea>
                     </div>
+                    <DebtPromiseFields
+                      v-if="debt.show"
+                      id-prefix="add"
+                      :remaining="debt.remaining"
+                      v-model:model-reason="debt.reason"
+                      v-model:model-due-date="debt.due_date"
+                    />
                   </div>
                   <div
                     class="flex items-center justify-between w-full pt-5 mt-5 border-t"
@@ -2280,6 +2294,9 @@
                   <th scope="col" class="py-3 text-center whitespace-nowrap">
                     Qarzdorlik
                   </th>
+                  <th scope="col" class="py-3 text-center whitespace-nowrap">
+                    Va'da muddati va sababi
+                  </th>
                   <th
                     scope="col"
                     class="py-3 text-center whitespace-nowrap"
@@ -2330,6 +2347,15 @@
                       {{ i.debt?.toLocaleString("uz-UZ") }} so'm
                     </p>
                   </td>
+                  <td class="px-8 py-4 font-medium text-center">
+                    <template v-if="i.debt_due_date">
+                      <p class="whitespace-nowrap">
+                        {{ i.debt_due_date.split("-").reverse().join(".") }}
+                      </p>
+                      <p class="text-xs">{{ i.debt_reason }}</p>
+                    </template>
+                    <span v-else>-</span>
+                  </td>
                   <td
                     v-show="store.btn_lamp"
                     class="px-8 py-4 font-medium text-center whitespace-nowrap"
@@ -2338,7 +2364,7 @@
                       v-show="store.btn_lamp"
                       @click="
                         paymentDebtor(
-                          i.id,
+                          i.student_id,
                           i.student_name,
                           i.group_id,
                           i.group_price,
@@ -2508,7 +2534,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, reactive, computed } from "vue";
+import { onMounted, ref, reactive, computed, watch } from "vue";
 import { useNavStore } from "../../stores/toggle";
 import {
   Placeholder2,
@@ -2518,6 +2544,7 @@ import {
 } from "../../components";
 import { useNotificationStore } from "../../stores/notification";
 import axios from "@/services/axios";
+import DebtPromiseFields from "./DebtPromiseFields.vue";
 
 const notification = useNotificationStore();
 const navbar = useNavStore();
@@ -2602,6 +2629,53 @@ const remove = reactive({
   id: "",
   toggle: false,
 });
+
+// Kam to'lov: qarzni backend hisoblaydi va sabab/muddat kerakligini aytadi
+const debt = reactive({
+  show: false,
+  remaining: 0,
+  reason: "",
+  due_date: "",
+});
+
+// Modal ochilganda/yopilganda tozalanadi
+watch([modal, () => edit.modal], () => {
+  Object.assign(debt, { show: false, remaining: 0, reason: "", due_date: "" });
+});
+
+// Summa yoki davr o'zgarsa eski qoldiq noto'g'ri bo'ladi, qayta so'raladi
+watch(
+  () => [
+    form.price,
+    store.pay_price,
+    form.discount,
+    form.discountSum,
+    form.year,
+    form.month,
+    form.group_id,
+  ],
+  () => {
+    debt.show = false;
+  },
+);
+
+const debtPayload = () =>
+  debt.show
+    ? { debt_reason: debt.reason.trim(), debt_due_date: debt.due_date }
+    : {};
+
+const handlePaymentError = (error) => {
+  const data = error.response?.data;
+  if (data?.code === "DEBT_PROMISE_REQUIRED") {
+    debt.remaining = data.remaining;
+    debt.show = true;
+    notification.warning("Kam to'lov: sabab va muddatni kiriting!");
+  } else if (data?.code === "DEBT_DUE_DATE_INVALID") {
+    notification.warning(data.message);
+  } else {
+    handleError();
+  }
+};
 
 const history = reactive({
   year: hozirgiYil,
@@ -3120,6 +3194,7 @@ const addPayment = async () => {
     discountSum: form.discountSum,
     price: Number(form.price),
     description: form.description,
+    ...debtPayload(),
   };
 
 //  if (!checkPayment(form.year, form.month, store.date)) {
@@ -3152,7 +3227,7 @@ const addPayment = async () => {
     }
     cancelFunc();
   } catch (error) {
-    handleError();
+    handlePaymentError(error);
   } finally {
     store.isSubmitting = false;
   }
@@ -3327,6 +3402,7 @@ const editPayment = async () => {
     discount: form.discount,
     discountSum: form.discountSum,
     price: store.pay_price,
+    ...debtPayload(),
   };
 
   // if (!checkPayment(form.year, form.month, store.date)) {
@@ -3344,7 +3420,7 @@ const editPayment = async () => {
     cancelFunc();
     cenecleEdit();
   } catch (error) {
-    handleError();
+    handlePaymentError(error);
   }
 };
 
