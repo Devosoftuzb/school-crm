@@ -294,6 +294,37 @@
                   required
                 />
               </div>
+              <fieldset class="col-span-2 p-4 border rounded-xl">
+                <legend
+                  class="px-2 text-sm"
+                  :class="navbar.userNav ? 'text-white' : 'text-black'"
+                >
+                  Guruh narxi kimlarga qo'llansin?
+                </legend>
+                <label
+                  v-for="mode in priceModes"
+                  :key="mode.value"
+                  class="flex items-start gap-3 py-1.5 text-sm cursor-pointer"
+                  :class="navbar.userNav ? 'text-white' : 'text-black'"
+                >
+                  <input
+                    type="checkbox"
+                    class="w-4 h-4 mt-0.5 text-blue-600 border-gray-300 rounded cursor-pointer"
+                    :checked="edit.price_mode === mode.value"
+                    @change="selectPriceMode($event, mode.value)"
+                  />
+                  <span>
+                    {{ mode.label }}
+                    <span
+                      class="block text-xs font-normal"
+                      :class="
+                        navbar.userNav ? 'text-slate-400' : 'text-slate-500'
+                      "
+                      >{{ mode.hint }}</span
+                    >
+                  </span>
+                </label>
+              </fieldset>
               <div class="w-[206%]">
                 <label
                   for="date"
@@ -1112,8 +1143,28 @@ const edit = reactive({
   room_id: "",
   subject: "",
   employee: "",
+  price_mode: "equal",
   toggle: false,
 });
+
+// Guruh narxi tahrirlanganda o'quvchilarga qanday qo'llanishi, bittasi tanlanadi
+const priceModes = [
+  {
+    value: "equal",
+    label: "Faqat narxi guruh narxiga teng o'quvchilarga",
+    hint: "Individual narxli o'quvchilarning narxi o'zgarmaydi",
+  },
+  {
+    value: "all",
+    label: "Barcha o'quvchilarga",
+    hint: "Individual narxlar bekor bo'ladi, hamma guruh narxiga o'tadi",
+  },
+];
+
+const selectPriceMode = (event, value) => {
+  edit.price_mode = value;
+  event.target.checked = true; // tanlanganini qayta bosib o'chirib bo'lmaydi
+};
 
 const subjectSearch = reactive({
   filter_show: false,
@@ -1272,6 +1323,7 @@ const getOneGroup = async (id) => {
       end_time: res.data.end_time,
       id: id,
       room_id: res.data.room_id,
+      price_mode: "equal",
       toggle: true,
     });
   } catch (error) {
@@ -1313,6 +1365,7 @@ const editGroup = async () => {
     start_time: edit.start_time,
     end_time: edit.end_time,
     room_id: edit.room_id,
+    price_mode: edit.price_mode,
   };
 
   try {

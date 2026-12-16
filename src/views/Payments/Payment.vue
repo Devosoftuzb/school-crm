@@ -3383,7 +3383,7 @@ const getOnePayment = async (id) => {
     formatDateToNumeric(new Date(res.data.createdAt));
     store.student_name = res.data.student.full_name;
     store.group_name = res.data.group.name;
-    store.price = res.data.group.price;
+    store.price = res.data.group_price ?? Number(res.data.group.price);
     store.teacher_name = res.data.group.employee[0].employee.full_name;
     edit.modal = true;
   } catch (error) {

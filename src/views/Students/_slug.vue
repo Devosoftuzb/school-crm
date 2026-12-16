@@ -554,7 +554,7 @@
                   class="px-8 py-4 font-medium text-center text-red-800 whitespace-nowrap"
                 >
                   <p class="bg-red-100 rounded-[5px] p-1">
-                    {{ Number(i.group.price).toLocaleString("uz-UZ") }} so'm
+                    {{ studentPrice(i.group).toLocaleString("uz-UZ") }} so'm
                   </p>
                 </td>
                 <td
@@ -635,7 +635,7 @@
                   class="px-8 py-4 font-medium text-center text-red-800 whitespace-nowrap"
                 >
                   <p class="bg-red-100 rounded-[5px] p-1">
-                    {{ Number(i.group.price).toLocaleString("uz-UZ") }} so'm
+                    {{ studentPrice(i.group).toLocaleString("uz-UZ") }} so'm
                   </p>
                 </td>
                 <td
@@ -860,6 +860,12 @@ const store = reactive({
   selectedPhoto: null,
   selectedPhotoPreview: null,
 });
+
+// O'quvchining shu guruhdagi narxi: individual bo'lmasa guruh narxi
+const studentPrice = (group) =>
+  Number(
+    store.group.find((i) => i.group?.id === group.id)?.price ?? group.price,
+  );
 
 const setActiveModal = (modalType) => {
   store.modalInfo = modalType === "info";

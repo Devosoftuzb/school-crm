@@ -189,6 +189,20 @@
                   </ul>
                 </div>
               </div>
+              <div v-if="store.guard" class="sm:col-span-2">
+                <label for="student_price" class="block mb-2 text-sm"
+                  >Individual narx (ixtiyoriy)</label
+                >
+                <input
+                  v-model="form.price"
+                  type="number"
+                  min="0"
+                  step="1"
+                  id="student_price"
+                  class="bg-gray-50 border border-gray-300 text-sm rounded-xl focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
+                  placeholder="Bo'sh qolsa, guruh narxi amal qiladi"
+                />
+              </div>
             </div>
             <div
               class="flex items-center justify-between w-full pt-5 mt-5 border-t"
@@ -383,135 +397,10 @@
 
     <!-- ----------------------------------------- GROUP MODAL END ---------------------------------------------------- -->
 
-    <!-- ----------------------------------------- Edit MODAL ---------------------------------------------------- -->
-    <div
-      :class="
-        edit.toggle
-          ? 'absolute overflow-y-auto flex bg-[rgba(0,0,0,0.5)] overflow-x-hidden z-50 justify-center items-center w-full inset-0 h-full'
-          : 'hidden'
-      "
-    >
-      <div class="relative w-full h-auto max-w-3xl p-4">
-        <!-- Modal content -->
-        <div
-          class="relative p-4 shadow rounded-xl sm:p-5"
-          :class="navbar.userNav ? 'bg-slate-900' : 'bg-white'"
-        >
-          <!-- Modal header -->
-          <div
-            class="flex items-center justify-between pb-4 mb-4 border-b rounded-t sm:mb-5"
-          >
-            <h3
-              class="text-lg"
-              :class="navbar.userNav ? 'text-white' : 'text-black'"
-            >
-              O'quvchi ma'lumotlarini o'zgartirish
-            </h3>
-            <button
-              @click="edit.toggle = false"
-              type="button"
-              class="bg-transparent hover:bg-gray-200 hover rounded-xl text-sm p-1.5 ml-auto inline-flex items-center"
-              :class="{ 'text-white': navbar.userNav }"
-            >
-              <svg
-                aria-hidden="true"
-                class="w-5 h-5"
-                fill="currentColor"
-                viewBox="0 0 20 20"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                  clip-rule="evenodd"
-                ></path>
-              </svg>
-              <span class="sr-only">Close modal</span>
-            </button>
-          </div>
-          <!-- Modal body -->
-          <form
-            @submit.prevent="editStudent"
-            :class="{ darkForm: navbar.userNav }"
-          >
-            <div class="grid gap-4 mb-4 font-medium sm:grid-cols-2">
-              <div>
-                <label for="parents_fullname" class="block mb-2 text-sm"
-                  >Ota-ona ism familiyasi</label
-                >
-                <input
-                  v-model="edit.parents_full_name"
-                  type="text"
-                  name="parents_fullname"
-                  id="parents_fullname"
-                  class="bg-gray-50 border border-gray-300 text-sm rounded-xl focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
-                  placeholder="Ota-ona ism familiyasi kiriting"
-                  required
-                />
-              </div>
-              <div>
-                <label for="parents_phone" class="block mb-2 text-sm"
-                  >Ota-ona raqami</label
-                >
-                <input
-                  v-model="edit.parents_phone_number"
-                  type="text"
-                  name="parents_phone"
-                  id="parents_phone"
-                  class="bg-gray-50 border border-gray-300 text-sm rounded-xl focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
-                  placeholder="Ota-ona raqamini kiriting"
-                  required
-                />
-              </div>
-              <div class="">
-                <label for="name" class="block mb-2 text-sm">F . I . O</label>
-                <input
-                  v-model="edit.full_name"
-                  type="text"
-                  name="name"
-                  id="name"
-                  class="bg-gray-50 border border-gray-300 text-sm rounded-xl focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
-                  placeholder="F . I . O"
-                  required
-                />
-              </div>
-              <div>
-                <label for="phone" class="block mb-2 text-sm"
-                  >Telefon raqami</label
-                >
-                <input
-                  v-model="edit.phone_number"
-                  type="text"
-                  name="phone"
-                  id="phone"
-                  class="bg-gray-50 border border-gray-300 text-sm rounded-xl focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5"
-                  placeholder="Telefon raqamini kiriting"
-                  required
-                />
-              </div>
-            </div>
-            <div
-              class="flex items-center justify-between w-full pt-5 mt-5 border-t"
-            >
-              <button
-                @click="edit.toggle = false"
-                type="button"
-                class="border inline-flex items-center bg-white hover:bg-red-700 hover:border-red-700 hover:text-white focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-xl text-sm px-5 py-2.5 text-center"
-              >
-                Bekor qilish
-              </button>
-              <button
-                type="submit"
-                class="btnAdd text-white inline-flex items-center bg-[#4141eb] hover:bg-blue-600 focus:ring-4 focus:outline-none focus:ring-blue-500 font-medium rounded-xl text-sm px-5 py-2.5 text-center"
-              >
-                O'zgartirish
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-    <!-- ----------------------------------------- Edit MODAL END ---------------------------------------------------- -->
+    <StudentEditModal
+      ref="studentEdit"
+      @saved="getPageStudent(store.pagination)"
+    />
 
     <!-- ----------------------------------------- Delete modal ---------------------------------------------------- -->
     <div
@@ -942,12 +831,14 @@ import { useNavStore } from "../../stores/toggle";
 import { Placeholder2 } from "../../components";
 import { useNotificationStore } from "../../stores/notification";
 import axios from "@/services/axios";
+import StudentEditModal from "./StudentEditModal.vue";
 
 const notification = useNotificationStore();
 const navbar = useNavStore();
 const router = useRouter();
 
 const modal = ref(false);
+const studentEdit = ref(null);
 const userRole = localStorage.getItem("role");
 
 const schoolId = computed(() => localStorage.getItem("school_id"));
@@ -992,16 +883,12 @@ const form = reactive({
   full_name: "",
   phone_number: "+998",
   group_id: "",
+  price: "",
 });
 
 const edit = reactive({
-  parents_full_name: "",
-  parents_phone_number: "",
-  full_name: "",
-  phone_number: "",
   group_id: "",
   id: "",
-  toggle: false,
 });
 
 const remove = reactive({
@@ -1059,6 +946,7 @@ const resetForm = () => {
     full_name: "",
     phone_number: "+998",
     group_id: "",
+    price: "",
   });
 };
 
@@ -1143,13 +1031,7 @@ const getGroups = async () => {
   }
 };
 
-const getOneStudent = async (id) => {
-  try {
-    const data = await fetchData(`/v1/student/not/${schoolId.value}/${id}`);
-
-    Object.assign(edit, data, { id, toggle: true });
-  } catch {}
-};
+const getOneStudent = (id) => studentEdit.value.open(id);
 
 const getStudentGroup = async (group, id) => {
   getGroups();
@@ -1167,6 +1049,7 @@ const createStudent = async () => {
     phone_number: form.phone_number,
     status: true,
     group_id: form.group_id,
+    ...(form.price !== "" && { price: Number(form.price) }),
   };
 
   try {
@@ -1174,22 +1057,6 @@ const createStudent = async () => {
     notification.success("O'quvchi qo'shildi");
     getPageStudent(store.pagination);
     cancelFunc();
-  } catch {}
-};
-
-const editStudent = async () => {
-  const data = {
-    parents_full_name: edit.parents_full_name,
-    parents_phone_number: edit.parents_phone_number,
-    full_name: edit.full_name,
-    phone_number: edit.phone_number,
-  };
-
-  try {
-    await fetchData(`/v1/student/${schoolId.value}/${edit.id}`, "put", data);
-    notification.success("O'quvchi tahrirlandi");
-    getPageStudent(store.pagination);
-    edit.toggle = false;
   } catch {}
 };
 

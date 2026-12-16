@@ -184,6 +184,7 @@
                     <th scope="col" class="py-3 text-center">
                       Qo'shilgan sana
                     </th>
+                    <th scope="col" class="py-3 text-center">Narxi</th>
                     <th scope="col" class="py-3 text-center">To'liq</th>
                   </tr>
                 </thead>
@@ -215,7 +216,32 @@
                         {{ i.createdAt.split("T")[0] }}
                       </p>
                     </td>
-                    <td class="px-8 py-4 font-medium text-center">
+                    <td
+                      class="px-8 py-2 font-medium text-center whitespace-nowrap"
+                      :class="
+                        isCustomPrice(i) ? 'text-orange-800' : 'text-green-800'
+                      "
+                    >
+                      <p
+                        class="rounded-[5px] p-1"
+                        :class="
+                          isCustomPrice(i) ? 'bg-orange-100' : 'bg-green-100'
+                        "
+                      >
+                        {{ studentPrice(i).toLocaleString("uz-UZ") }} so'm
+                      </p>
+                      <span v-if="isCustomPrice(i)" class="text-xs"
+                        >individual</span
+                      >
+                    </td>
+                    <td
+                      class="px-8 py-4 font-medium text-center whitespace-nowrap"
+                    >
+                      <i
+                        @click="studentEdit.open(i.student.id)"
+                        title="Tahrirlash"
+                        class="p-2 mr-3 text-blue-600 bg-blue-300 cursor-pointer rounded-xl bx bxs-pencil focus:ring-2"
+                      ></i>
                       <button
                         @click="
                           enterSlug(
@@ -245,15 +271,17 @@
         </div>
       </div>
     </div>
+    <StudentEditModal ref="studentEdit" @saved="getGroup" />
   </section>
 </template>
 
 <script setup>
-import { onMounted, reactive, computed } from "vue";
+import { onMounted, reactive, ref, computed } from "vue";
 import { useNavStore } from "../../stores/toggle";
 import { useRouter } from "vue-router";
 import axios from "../../services/axios";
 import { Placeholder2 } from "../../components";
+import StudentEditModal from "../Students/StudentEditModal.vue";
 
 const navbar = useNavStore();
 const router = useRouter();
@@ -271,6 +299,11 @@ const store = reactive({
   groupData: [],
   loading: false,
 });
+
+const studentEdit = ref(null);
+
+const studentPrice = (i) => Number(i.price ?? store.groupData.price);
+const isCustomPrice = (i) => studentPrice(i) !== Number(store.groupData.price);
 
 function enterSlug(id, name) {
   router.push(`/students/${id}/${name}`);
