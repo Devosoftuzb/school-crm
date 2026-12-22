@@ -1692,11 +1692,11 @@
                 <span class="">To'lov tarixi</span>
               </button>
               <button
-                @click="debtor.modal = true"
+                @click="router.push('/debtors')"
                 type="button"
                 class="btnAdd2 flex items-center w-full sm:max-w-fit justify-center whitespace-nowrap text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-xl text-sm px-4 py-2.5"
               >
-                <span class="">Qarzdorlar tarixi</span>
+                <span class="">Qarzdorlar</span>
               </button>
             </div>
           </div>
@@ -2535,6 +2535,7 @@
 
 <script setup>
 import { onMounted, ref, reactive, computed, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useNavStore } from "../../stores/toggle";
 import {
   Placeholder2,
@@ -3620,7 +3621,40 @@ const printChek = async (id) => {
   }
 };
 
+// "Qarzdorlar" sahifasidan to'lov qilish uchun kelinganda
+const route = useRoute();
+const router = useRouter();
+const debtorReturn = ref("");
+
+const openFromDebtors = () => {
+  const q = route.query;
+  if (q.pay !== "1" || !q.student_id) return;
+  debtorReturn.value = typeof q.back === "string" && q.back.startsWith("/debtors") ? q.back : "/debtors";
+  paymentDebtor(
+    Number(q.student_id),
+    q.student_name,
+    Number(q.group_id),
+    q.price,
+    q.debt,
+    q.teacher_name,
+    q.group_name,
+    q.group_start_date,
+  );
+  // Qarz qaysi oyniki bo'lsa, to'lov ham o'sha oyga yoziladi
+  Object.assign(form, { year: q.year, month: q.month });
+};
+
+// To'lov qilingach yoki oyna yopilgach qarzdorlar ro'yxatiga qaytiladi
+watch(modal, (open) => {
+  if (!open && debtorReturn.value) {
+    const back = debtorReturn.value;
+    debtorReturn.value = "";
+    router.push(back);
+  }
+});
+
 onMounted(() => {
+  openFromDebtors();
   getSchool();
   getGroups();
   getStudents();

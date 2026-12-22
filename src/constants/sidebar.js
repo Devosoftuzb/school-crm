@@ -56,6 +56,13 @@ export const header = [
     role: "_ad_sch_",
   },
   {
+    id: 16,
+    title: "Qarzdorlar",
+    link: "/debtors",
+    icon: "bx bxs-error-circle",
+    role: "_ad_sch_, _ow_sch_, _tch_sch_",
+  },
+  {
     id: 9,
     title: "Sms",
     link: "/sms",

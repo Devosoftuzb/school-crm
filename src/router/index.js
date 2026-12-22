@@ -18,6 +18,7 @@ import {
   SlugGroups,
   Subjects,
   Payment,
+  Debtors,
   Attendance,
   Customer,
   Sms,
@@ -141,6 +142,15 @@ const routes = [
         meta: {
           roles: ["_ad_sch_"],
           title: "To'lovlar",
+        },
+      },
+      {
+        path: "/debtors",
+        name: "debtors",
+        component: Debtors,
+        meta: {
+          roles: ["_ad_sch_", "_ow_sch_", "_tch_sch_"],
+          title: "Qarzdorlar",
         },
       },
       {

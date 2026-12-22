@@ -16,6 +16,7 @@ import SlugTests from "./Tests/_slug.vue";
 import SlugGroups from "./Groups/_slug.vue";
 import SlugResults from "./Results/_slug.vue";
 import Payment from "./Payments/Payment.vue";
+import Debtors from "./Debtors/Debtors.vue";
 import Attendance from "./Attendance/Attendance.vue";
 import Customer from "./Customers/Customer.vue";
 import Sms from "./Sms/Sms.vue";
@@ -43,6 +44,7 @@ export {
   SlugGroups,
   SlugResults,
   Payment,
+  Debtors,
   Attendance,
   Customer,
   Sms,
